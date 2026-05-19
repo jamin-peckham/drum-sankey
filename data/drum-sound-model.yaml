@@ -1,0 +1,1286 @@
+model:
+  id: drum_kit_sound_quality
+  label: Final Drum Kit Sound
+  version: 0.1.0
+  description: >
+    Hierarchical source-to-output model for reasoning about the components that
+    contribute to a recorded or amplified drum kit sound. Contribution values are
+    intentionally null in this first pass and can be estimated in later phases.
+
+schema:
+  node_fields:
+    id: Stable machine-readable identifier.
+    label: Human-readable display label.
+    type: One of outcome, category, subcategory, factor, choice, process.
+    stage: One of final, pre_capture, room, capture, post_capture, mix_context.
+    parent: Parent node id for hierarchy/Sankey rollup.
+    applies_to: Drum elements affected by the node.
+    depends_on: Other node ids that condition or reveal this factor.
+    notes: Qualitative explanation of contribution.
+  edge_fields:
+    source: Child/source node id.
+    target: Parent/target node id.
+    value: Proportional contribution placeholder; null until estimated.
+    contribution_type: estimated, measured, scenario, or placeholder.
+
+nodes:
+  - id: final_sound
+    label: Final Drum Kit Sound
+    type: outcome
+    stage: final
+    parent: null
+    applies_to: [kit]
+    depends_on: [acoustic_source, acoustic_environment, capture_chain, mix_production]
+    notes: >
+      The perceived final sound after the kit is played, shaped by the room,
+      captured by microphones, and processed in the mix.
+
+  - id: acoustic_source
+    label: Acoustic Source
+    type: category
+    stage: pre_capture
+    parent: final_sound
+    applies_to: [kit]
+    depends_on: [player_input, drum_construction, hardware, drum_heads, tuning, dampening]
+    notes: >
+      The sound produced by the physical drums before the room, microphones, and
+      post-processing alter it.
+
+  - id: acoustic_environment
+    label: Acoustic Environment
+    type: category
+    stage: room
+    parent: final_sound
+    applies_to: [kit]
+    depends_on: [room, kit_position, reflections_absorption]
+    notes: >
+      The room and physical space around the kit, including reflections,
+      absorption, diffusion, and where the kit sits in the space.
+
+  - id: capture_chain
+    label: Capture Chain
+    type: category
+    stage: capture
+    parent: final_sound
+    applies_to: [kit]
+    depends_on: [microphone_choice, microphone_placement, microphone_system_design, phase_relationships, preamp_gain_conversion]
+    notes: >
+      The microphone and signal path decisions that translate the acoustic kit
+      and room into recorded signals.
+
+  - id: mix_production
+    label: Mix / Production
+    type: category
+    stage: post_capture
+    parent: final_sound
+    applies_to: [kit]
+    depends_on: [editing_cleanup, eq, dynamics, gating_transient_shaping, spatial_processing, sample_reinforcement, full_mix_context]
+    notes: >
+      Processing and balancing decisions applied after capture, including mix
+      context and any reinforcement or replacement.
+
+  - id: player_input
+    label: Player Input
+    type: category
+    stage: pre_capture
+    parent: acoustic_source
+    applies_to: [kit]
+    depends_on: []
+    notes: >
+      How the drummer excites the instrument. This strongly influences attack,
+      dynamics, articulation, consistency, and which resonances are activated.
+
+  - id: stick_choice
+    label: Stick / Beater Choice
+    type: factor
+    stage: pre_capture
+    parent: player_input
+    applies_to: [kick, snare, toms, cymbals]
+    depends_on: []
+    notes: Wood, nylon, felt, plastic, and mass choices affect attack and transient hardness.
+
+  - id: strike_location
+    label: Strike Location
+    type: factor
+    stage: pre_capture
+    parent: player_input
+    applies_to: [snare, toms, cymbals]
+    depends_on: []
+    notes: Center, off-center, rim, bell, and edge strikes excite different modes and overtones.
+
+  - id: strike_velocity
+    label: Strike Velocity / Dynamics
+    type: factor
+    stage: pre_capture
+    parent: player_input
+    applies_to: [kit]
+    depends_on: []
+    notes: Determines transient intensity, sustain activation, and perceived energy.
+
+  - id: player_consistency
+    label: Consistency
+    type: factor
+    stage: pre_capture
+    parent: player_input
+    applies_to: [kit]
+    depends_on: []
+    notes: Consistent hits make tuning, capture, and processing decisions behave more predictably.
+
+  - id: articulation
+    label: Articulation
+    type: factor
+    stage: pre_capture
+    parent: player_input
+    applies_to: [kick, snare, toms, cymbals]
+    depends_on: []
+    notes: Includes rimshots, ghost notes, flams, brush work, and other performance techniques.
+
+  - id: drum_construction
+    label: Drum Construction
+    type: category
+    stage: pre_capture
+    parent: acoustic_source
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_heads, tuning, player_input]
+    notes: >
+      The physical drum body and dimensions. Construction affects resonance and
+      sustain, but its audibility depends heavily on heads, tuning, and capture.
+
+  - id: shell_material
+    label: Shell Wood / Material
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_heads, tuning]
+    notes: Contributes to resonance, sustain, and tonal color once head and tuning choices reveal it.
+
+  - id: shell_ply_layup
+    label: Shell Ply Count / Layup
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [shell_material]
+    notes: Affects stiffness, resonance behavior, projection, and decay character.
+
+  - id: shell_thickness
+    label: Shell Thickness
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [shell_material, shell_ply_layup]
+    notes: Heavier or thicker shells generally change resonance, projection, and sustain behavior.
+
+  - id: bearing_edge
+    label: Bearing Edge / Radius
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_heads, tuning]
+    notes: Controls head-to-shell contact, affecting attack, sustain, warmth, and tuning response.
+
+  - id: drum_diameter
+    label: Drum Diameter
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [tuning]
+    notes: Strongly shapes fundamental pitch range and perceived size of the drum.
+
+  - id: drum_depth
+    label: Drum Depth
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_diameter, tuning]
+    notes: Influences air movement, sustain, projection, and perceived body.
+
+  - id: shell_interior_finish
+    label: Shell Interior / Finish
+    type: factor
+    stage: pre_capture
+    parent: drum_construction
+    applies_to: [kick, snare, toms]
+    depends_on: [shell_material]
+    notes: Interior finish can subtly affect reflection and resonance behavior inside the shell.
+
+  - id: hardware
+    label: Hardware
+    type: category
+    stage: pre_capture
+    parent: acoustic_source
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_construction, drum_heads, tuning]
+    notes: Hardware contributes through mass, rigidity, head constraint, and resonance restriction.
+
+  - id: hoops_rims
+    label: Hoops / Rims
+    type: factor
+    stage: pre_capture
+    parent: hardware
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_heads, tuning]
+    notes: Affects rimshot character, tuning stability, head constraint, and openness.
+
+  - id: lugs_tension_system
+    label: Lugs / Tension System
+    type: factor
+    stage: pre_capture
+    parent: hardware
+    applies_to: [kick, snare, toms]
+    depends_on: [tuning]
+    notes: Supports tuning stability and local head tension distribution.
+
+  - id: mounting_system
+    label: Mounting System
+    type: factor
+    stage: pre_capture
+    parent: hardware
+    applies_to: [toms, kick]
+    depends_on: [drum_construction]
+    notes: Can choke or preserve shell resonance depending on how the drum is supported.
+
+  - id: snare_specific_hardware
+    label: Snare-Specific Hardware
+    type: category
+    stage: pre_capture
+    parent: hardware
+    applies_to: [snare]
+    depends_on: [snare_wires, snare_strainer]
+    notes: Snare hardware determines wire contact, rattle, sensitivity, and response.
+
+  - id: snare_wires
+    label: Snare Wires
+    type: factor
+    stage: pre_capture
+    parent: snare_specific_hardware
+    applies_to: [snare]
+    depends_on: [snare_side_tuning]
+    notes: Wire count, material, tension, and alignment shape sensitivity, buzz, and crispness.
+
+  - id: snare_strainer
+    label: Snare Strainer / Throw-Off
+    type: factor
+    stage: pre_capture
+    parent: snare_specific_hardware
+    applies_to: [snare]
+    depends_on: [snare_wires]
+    notes: Controls wire tension and repeatability of snare response.
+
+  - id: hardware_mass
+    label: Resonance-Restricting Hardware Mass
+    type: factor
+    stage: pre_capture
+    parent: hardware
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_construction]
+    notes: More attached mass can reduce openness and alter decay.
+
+  - id: drum_heads
+    label: Drum Heads
+    type: category
+    stage: pre_capture
+    parent: acoustic_source
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_construction, tuning, player_input]
+    notes: >
+      The primary vibrating surfaces of the drum. Head choice strongly shapes
+      attack, sustain, pitch response, overtone content, and feel.
+
+  - id: batter_head
+    label: Batter Head
+    type: category
+    stage: pre_capture
+    parent: drum_heads
+    applies_to: [kick, snare, toms]
+    depends_on: [player_input, tuning]
+    notes: The struck head; primary driver of attack, feel, durability, and initial tone.
+
+  - id: batter_ply_count
+    label: Batter Ply Count
+    type: factor
+    stage: pre_capture
+    parent: batter_head
+    applies_to: [kick, snare, toms]
+    depends_on: []
+    notes: Single vs multi-ply changes openness, durability, attack, and sustain.
+
+  - id: batter_thickness
+    label: Batter Thickness
+    type: factor
+    stage: pre_capture
+    parent: batter_head
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_ply_count]
+    notes: Thicker heads tend to reduce sensitivity and increase durability/focus.
+
+  - id: batter_material
+    label: Batter Material
+    type: factor
+    stage: pre_capture
+    parent: batter_head
+    applies_to: [kick, snare, toms]
+    depends_on: []
+    notes: Film type and construction influence tone, feel, and overtone behavior.
+
+  - id: batter_coating
+    label: Coated vs Clear Batter
+    type: choice
+    stage: pre_capture
+    parent: batter_head
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_material]
+    notes: Coating changes attack texture, brush response, and perceived warmth/dryness.
+
+  - id: built_in_batter_control
+    label: Built-In Batter Control Ring / Dot / Muffling
+    type: factor
+    stage: pre_capture
+    parent: batter_head
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_ply_count, batter_thickness]
+    notes: Pre-shapes overtones and decay before external damping or mixing.
+
+  - id: batter_age_wear
+    label: Batter Age / Wear
+    type: factor
+    stage: pre_capture
+    parent: batter_head
+    applies_to: [kick, snare, toms]
+    depends_on: [player_input]
+    notes: Worn heads can lose tone, tuning stability, attack consistency, and sustain.
+
+  - id: resonant_head
+    label: Resonant Head
+    type: category
+    stage: pre_capture
+    parent: drum_heads
+    applies_to: [kick, snare, toms]
+    depends_on: [resonant_head_presence, tuning]
+    notes: The non-struck head; heavily affects sustain, pitch bend, resonance, and decay.
+
+  - id: resonant_head_presence
+    label: Resonant Head Present vs Absent
+    type: choice
+    stage: pre_capture
+    parent: resonant_head
+    applies_to: [kick, toms]
+    depends_on: []
+    notes: No resonant head produces a drier, more direct, shorter sound with less shell/head interaction.
+
+  - id: resonant_ply_count
+    label: Resonant Ply Count
+    type: factor
+    stage: pre_capture
+    parent: resonant_head
+    applies_to: [kick, snare, toms]
+    depends_on: [resonant_head_presence]
+    notes: Changes openness, sustain, and coupling with the batter head.
+
+  - id: resonant_thickness
+    label: Resonant Thickness
+    type: factor
+    stage: pre_capture
+    parent: resonant_head
+    applies_to: [kick, snare, toms]
+    depends_on: [resonant_head_presence, resonant_ply_count]
+    notes: Thinner resonant heads usually respond more readily and sustain differently.
+
+  - id: resonant_material
+    label: Resonant Material
+    type: factor
+    stage: pre_capture
+    parent: resonant_head
+    applies_to: [kick, snare, toms]
+    depends_on: [resonant_head_presence]
+    notes: Affects response, resonance, and overtone character.
+
+  - id: resonant_porting
+    label: Resonant Porting
+    type: factor
+    stage: pre_capture
+    parent: resonant_head
+    applies_to: [kick]
+    depends_on: [resonant_head_presence]
+    notes: Kick drum porting changes air movement, sustain, mic access, and low-end behavior.
+
+  - id: head_condition_seating
+    label: Head Condition / Seating
+    type: factor
+    stage: pre_capture
+    parent: drum_heads
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_head, resonant_head, tuning]
+    notes: Poor seating or damaged heads can make tuning unstable and introduce unwanted overtones.
+
+  - id: tuning
+    label: Tuning
+    type: category
+    stage: pre_capture
+    parent: acoustic_source
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_heads, drum_construction, hardware]
+    notes: >
+      Tuning defines pitch, sustain, overtone relationships, feel, and how the
+      batter/resonant heads interact.
+
+  - id: batter_tuning
+    label: Batter Head Tuning
+    type: factor
+    stage: pre_capture
+    parent: tuning
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_head]
+    notes: Sets the struck-head response, feel, attack, and much of the perceived pitch.
+
+  - id: resonant_tuning
+    label: Resonant Head Tuning
+    type: factor
+    stage: pre_capture
+    parent: tuning
+    applies_to: [kick, snare, toms]
+    depends_on: [resonant_head, resonant_head_presence]
+    notes: Shapes sustain, decay, pitch movement, and openness.
+
+  - id: batter_resonant_relationship
+    label: Batter-to-Resonant Relationship
+    type: category
+    stage: pre_capture
+    parent: tuning
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_tuning, resonant_tuning]
+    notes: The interval or relative pitch relationship between the two heads.
+
+  - id: resonant_higher_than_batter
+    label: Resonant Higher Than Batter
+    type: choice
+    stage: pre_capture
+    parent: batter_resonant_relationship
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_tuning, resonant_tuning]
+    notes: Often shortens/controls decay and can create upward pitch movement depending on drum and range.
+
+  - id: resonant_equal_to_batter
+    label: Resonant Equal To Batter
+    type: choice
+    stage: pre_capture
+    parent: batter_resonant_relationship
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_tuning, resonant_tuning]
+    notes: Can maximize resonance and sustain when both heads couple well.
+
+  - id: resonant_lower_than_batter
+    label: Resonant Lower Than Batter
+    type: choice
+    stage: pre_capture
+    parent: batter_resonant_relationship
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_tuning, resonant_tuning]
+    notes: Can produce lower decay movement and a different sense of body or drop.
+
+  - id: lug_evenness
+    label: Lug-to-Lug Evenness
+    type: factor
+    stage: pre_capture
+    parent: tuning
+    applies_to: [kick, snare, toms]
+    depends_on: [batter_tuning, resonant_tuning]
+    notes: Uneven tension can create warble, unwanted overtones, or poor sustain.
+
+  - id: tom_interval_relationships
+    label: Interval Relationships Across Toms
+    type: factor
+    stage: pre_capture
+    parent: tuning
+    applies_to: [toms]
+    depends_on: [batter_tuning, resonant_tuning, drum_diameter]
+    notes: Determines how toms speak as a set and whether their pitches feel musical together.
+
+  - id: snare_side_tuning
+    label: Snare-Side Tuning
+    type: factor
+    stage: pre_capture
+    parent: tuning
+    applies_to: [snare]
+    depends_on: [resonant_head, snare_wires]
+    notes: Strongly affects snare sensitivity, crispness, buzz, and wire response.
+
+  - id: dampening
+    label: Dampening / Muffling Before Microphones
+    type: category
+    stage: pre_capture
+    parent: acoustic_source
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_heads, tuning]
+    notes: Physical control of sustain and overtones before capture.
+
+  - id: external_dampening
+    label: External Gels / Tape / Rings
+    type: factor
+    stage: pre_capture
+    parent: dampening
+    applies_to: [snare, toms]
+    depends_on: [batter_head, tuning]
+    notes: Reduces ring, shortens decay, and focuses tone at the source.
+
+  - id: internal_dampening
+    label: Internal Muffling
+    type: factor
+    stage: pre_capture
+    parent: dampening
+    applies_to: [kick, snare, toms]
+    depends_on: [drum_construction, drum_heads]
+    notes: Internal contact can reduce sustain and alter transient/body balance.
+
+  - id: kick_pillow_blanket
+    label: Kick Pillow / Blanket
+    type: factor
+    stage: pre_capture
+    parent: dampening
+    applies_to: [kick]
+    depends_on: [batter_head, resonant_head, resonant_porting]
+    notes: Controls boom, decay, beater articulation, and internal reflections.
+
+  - id: weighted_dampening
+    label: Wallet / Cloth / Weight
+    type: factor
+    stage: pre_capture
+    parent: dampening
+    applies_to: [snare, toms]
+    depends_on: [batter_head, tuning]
+    notes: Heavier contact damping can create a very short, dry, controlled sound.
+
+  - id: bleed_control_at_source
+    label: Cymbal/Drum Bleed Control Choices
+    type: factor
+    stage: pre_capture
+    parent: dampening
+    applies_to: [kit]
+    depends_on: [player_input, microphone_placement]
+    notes: Source-level choices that reduce unwanted spill before relying on gates or editing.
+
+  - id: room
+    label: Room
+    type: category
+    stage: room
+    parent: acoustic_environment
+    applies_to: [kit]
+    depends_on: []
+    notes: Room size, shape, and materials determine how the kit energizes the space.
+
+  - id: room_size_shape
+    label: Room Size / Shape
+    type: factor
+    stage: room
+    parent: room
+    applies_to: [kit]
+    depends_on: []
+    notes: Controls modal behavior, early reflections, and perceived space.
+
+  - id: room_materials
+    label: Wall / Floor / Ceiling Materials
+    type: factor
+    stage: room
+    parent: room
+    applies_to: [kit]
+    depends_on: []
+    notes: Hard or soft surfaces alter brightness, decay, and reflection density.
+
+  - id: ceiling_height
+    label: Ceiling Height
+    type: factor
+    stage: room
+    parent: room
+    applies_to: [kit]
+    depends_on: []
+    notes: Strongly affects overhead/room capture and early reflection timing.
+
+  - id: kit_position
+    label: Kit Position in Room
+    type: factor
+    stage: room
+    parent: acoustic_environment
+    applies_to: [kit]
+    depends_on: [room]
+    notes: Placement changes boundary interaction, low-end buildup, reflections, and stereo image.
+
+  - id: reflections_absorption
+    label: Reflections / Absorption / Diffusion
+    type: category
+    stage: room
+    parent: acoustic_environment
+    applies_to: [kit]
+    depends_on: [room, kit_position]
+    notes: Determines how live, dry, controlled, or spacious the acoustic kit sounds.
+
+  - id: reflections
+    label: Reflections
+    type: factor
+    stage: room
+    parent: reflections_absorption
+    applies_to: [kit]
+    depends_on: [room_materials, kit_position]
+    notes: Early and late reflections shape size, brightness, and clarity.
+
+  - id: absorption
+    label: Absorption
+    type: factor
+    stage: room
+    parent: reflections_absorption
+    applies_to: [kit]
+    depends_on: [room_materials]
+    notes: Reduces decay and controls brightness or flutter.
+
+  - id: diffusion
+    label: Diffusion
+    type: factor
+    stage: room
+    parent: reflections_absorption
+    applies_to: [kit]
+    depends_on: [room_materials]
+    notes: Spreads reflections and can make room sound less harsh or directional.
+
+  - id: microphone_choice
+    label: Microphone Choice
+    type: category
+    stage: capture
+    parent: capture_chain
+    applies_to: [kit]
+    depends_on: [acoustic_source, acoustic_environment]
+    notes: Mic type and voicing shape the captured tone before any plugins are used.
+
+  - id: mic_type
+    label: Dynamic / Condenser / Ribbon
+    type: choice
+    stage: capture
+    parent: microphone_choice
+    applies_to: [kit]
+    depends_on: []
+    notes: Different transducer types emphasize transient response, detail, smoothness, or durability.
+
+  - id: mic_frequency_response
+    label: Frequency Response
+    type: factor
+    stage: capture
+    parent: microphone_choice
+    applies_to: [kit]
+    depends_on: []
+    notes: Determines what tonal ranges are emphasized or subdued at capture.
+
+  - id: mic_transient_response
+    label: Transient Response
+    type: factor
+    stage: capture
+    parent: microphone_choice
+    applies_to: [kick, snare, toms, cymbals]
+    depends_on: []
+    notes: Affects perceived attack, punch, and speed.
+
+  - id: mic_polar_pattern
+    label: Polar Pattern
+    type: factor
+    stage: capture
+    parent: microphone_choice
+    applies_to: [kit]
+    depends_on: [microphone_placement, acoustic_environment]
+    notes: Controls pickup direction, rejection, bleed, proximity effect, and room balance.
+
+  - id: mic_spl_handling
+    label: SPL Handling
+    type: factor
+    stage: capture
+    parent: microphone_choice
+    applies_to: [kick, snare, toms]
+    depends_on: [player_input]
+    notes: Determines whether the mic can handle close, loud drum sources cleanly.
+
+  - id: mic_off_axis_coloration
+    label: Off-Axis Coloration
+    type: factor
+    stage: capture
+    parent: microphone_choice
+    applies_to: [kit]
+    depends_on: [microphone_placement, bleed_control_at_source]
+    notes: Shapes the tone of bleed and room spill entering each microphone.
+
+  - id: microphone_placement
+    label: Microphone Placement
+    type: category
+    stage: capture
+    parent: capture_chain
+    applies_to: [kit]
+    depends_on: [microphone_choice, acoustic_source, acoustic_environment]
+    notes: Placement often changes the captured drum sound more dramatically than mic model alone.
+
+  - id: mic_distance
+    label: Distance From Head / Source
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [kick, snare, toms, cymbals]
+    depends_on: [mic_polar_pattern, acoustic_environment]
+    notes: Changes attack, body, proximity effect, bleed, and room balance.
+
+  - id: mic_angle
+    label: Angle
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [kick, snare, toms, cymbals]
+    depends_on: [mic_off_axis_coloration]
+    notes: Alters attack, rejection, brightness, and bleed tone.
+
+  - id: mic_center_edge_position
+    label: Position Relative to Center / Edge
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [snare, toms]
+    depends_on: [strike_location]
+    notes: Changes balance of fundamental, attack, ring, and overtones.
+
+  - id: top_bottom_mic_position
+    label: Top vs Bottom Mic
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [snare]
+    depends_on: [phase_relationships, snare_wires]
+    notes: Balances shell/head tone against wire crispness and requires polarity/phase attention.
+
+  - id: kick_inside_outside_position
+    label: Inside vs Outside Kick
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [kick]
+    depends_on: [resonant_porting, kick_pillow_blanket]
+    notes: Inside placement emphasizes attack; outside placement captures more body and air movement.
+
+  - id: overhead_configuration
+    label: Overhead Configuration
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [kit, cymbals]
+    depends_on: [phase_relationships, acoustic_environment]
+    notes: Defines stereo image, cymbal balance, and much of the natural kit picture.
+
+  - id: room_mic_distance
+    label: Room Mic Distance
+    type: factor
+    stage: capture
+    parent: microphone_placement
+    applies_to: [kit]
+    depends_on: [acoustic_environment]
+    notes: Determines size, ambience, decay, and time relationship to close mics.
+
+  - id: phase_relationships
+    label: Phase Relationships Between Mics
+    type: factor
+    stage: capture
+    parent: capture_chain
+    applies_to: [kit]
+    depends_on: [microphone_system_design, microphone_placement]
+    notes: Phase coherence controls punch, low-end integrity, clarity, and mono compatibility.
+
+  - id: microphone_system_design
+    label: Microphone System Design
+    type: category
+    stage: capture
+    parent: capture_chain
+    applies_to: [kit]
+    depends_on: [microphone_choice, microphone_placement, acoustic_environment]
+    notes: The overall capture strategy: close, overhead, room, minimal, or hybrid.
+
+  - id: close_mics
+    label: Close Mics
+    type: factor
+    stage: capture
+    parent: microphone_system_design
+    applies_to: [kick, snare, toms]
+    depends_on: [microphone_choice, microphone_placement]
+    notes: Provide control, attack, and individual drum definition.
+
+  - id: overheads
+    label: Overheads
+    type: factor
+    stage: capture
+    parent: microphone_system_design
+    applies_to: [kit, cymbals]
+    depends_on: [overhead_configuration, acoustic_environment]
+    notes: Capture cymbals and a cohesive kit image.
+
+  - id: room_mics
+    label: Room Mics
+    type: factor
+    stage: capture
+    parent: microphone_system_design
+    applies_to: [kit]
+    depends_on: [room_mic_distance, acoustic_environment]
+    notes: Capture ambience, size, and decay.
+
+  - id: mono_kit_mic
+    label: Mono Kit Mic
+    type: factor
+    stage: capture
+    parent: microphone_system_design
+    applies_to: [kit]
+    depends_on: [microphone_choice, microphone_placement, acoustic_environment]
+    notes: Can create a focused, characterful, simplified kit picture.
+
+  - id: spot_mics
+    label: Spot Mics
+    type: factor
+    stage: capture
+    parent: microphone_system_design
+    applies_to: [cymbals, percussion]
+    depends_on: [microphone_choice, microphone_placement]
+    notes: Reinforce specific elements such as hi-hat, ride, or auxiliary percussion.
+
+  - id: trigger_sample_reinforcement_capture
+    label: Trigger / Sample Reinforcement at Capture
+    type: process
+    stage: capture
+    parent: microphone_system_design
+    applies_to: [kick, snare, toms]
+    depends_on: [player_input, editing_cleanup]
+    notes: Provides optional replacement or layering data based on performance triggers.
+
+  - id: preamp_gain_conversion
+    label: Preamp / Gain / Conversion
+    type: category
+    stage: capture
+    parent: capture_chain
+    applies_to: [kit]
+    depends_on: [microphone_choice]
+    notes: The electrical signal path before mix processing.
+
+  - id: preamp
+    label: Preamp
+    type: factor
+    stage: capture
+    parent: preamp_gain_conversion
+    applies_to: [kit]
+    depends_on: [microphone_choice]
+    notes: Adds gain and may add color, saturation, or transient shaping.
+
+  - id: gain_staging
+    label: Gain Staging
+    type: factor
+    stage: capture
+    parent: preamp_gain_conversion
+    applies_to: [kit]
+    depends_on: [preamp]
+    notes: Determines headroom, noise floor, and distortion risk.
+
+  - id: converter_interface
+    label: Converter / Interface
+    type: factor
+    stage: capture
+    parent: preamp_gain_conversion
+    applies_to: [kit]
+    depends_on: [gain_staging]
+    notes: Converts analog signals to digital with practical limits around headroom and noise.
+
+  - id: noise_headroom
+    label: Noise / Headroom
+    type: factor
+    stage: capture
+    parent: preamp_gain_conversion
+    applies_to: [kit]
+    depends_on: [gain_staging, converter_interface]
+    notes: Affects usable dynamic range and cleanliness of the recorded tracks.
+
+  - id: editing_cleanup
+    label: Editing / Cleanup
+    type: category
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kit]
+    depends_on: [capture_chain]
+    notes: Corrective work that changes timing, phase, bleed, or captured track usability.
+
+  - id: phase_alignment
+    label: Phase Alignment
+    type: process
+    stage: post_capture
+    parent: editing_cleanup
+    applies_to: [kit]
+    depends_on: [phase_relationships]
+    notes: Adjusts timing/polarity relationships to improve punch and reduce cancellation.
+
+  - id: timing_edits
+    label: Timing Edits
+    type: process
+    stage: post_capture
+    parent: editing_cleanup
+    applies_to: [kit]
+    depends_on: [player_input]
+    notes: Moves performances relative to the grid or musical feel.
+
+  - id: bleed_management
+    label: Bleed Management
+    type: process
+    stage: post_capture
+    parent: editing_cleanup
+    applies_to: [kit]
+    depends_on: [microphone_system_design, microphone_placement]
+    notes: Reduces unwanted spill between drum microphones.
+
+  - id: eq
+    label: EQ
+    type: category
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kit]
+    depends_on: [capture_chain, acoustic_source]
+    notes: Frequency-domain shaping of the captured kit.
+
+  - id: fundamental_shaping
+    label: Fundamental Shaping
+    type: process
+    stage: post_capture
+    parent: eq
+    applies_to: [kick, snare, toms]
+    depends_on: [tuning, microphone_placement]
+    notes: Boosts or cuts the main pitch/body region.
+
+  - id: attack_click_shaping
+    label: Attack / Click Shaping
+    type: process
+    stage: post_capture
+    parent: eq
+    applies_to: [kick, snare, toms]
+    depends_on: [player_input, batter_head, microphone_choice]
+    notes: Emphasizes or reduces stick, beater, snap, or click.
+
+  - id: ring_resonance_control
+    label: Ring / Resonance Control
+    type: process
+    stage: post_capture
+    parent: eq
+    applies_to: [snare, toms]
+    depends_on: [tuning, dampening, microphone_placement]
+    notes: Controls ringing frequencies that were captured from the source.
+
+  - id: low_end_management
+    label: Low-End Management
+    type: process
+    stage: post_capture
+    parent: eq
+    applies_to: [kick, toms, kit]
+    depends_on: [room, microphone_placement, phase_relationships]
+    notes: Manages punch, rumble, sub energy, and masking with bass instruments.
+
+  - id: harshness_control
+    label: Harshness Control
+    type: process
+    stage: post_capture
+    parent: eq
+    applies_to: [snare, cymbals, kit]
+    depends_on: [microphone_choice, room_materials]
+    notes: Reduces abrasive frequency ranges in drums and cymbals.
+
+  - id: cymbal_drum_separation
+    label: Cymbal / Drum Separation
+    type: process
+    stage: post_capture
+    parent: eq
+    applies_to: [kit, cymbals]
+    depends_on: [microphone_system_design, bleed_management]
+    notes: Uses tonal shaping to improve distinction between shells and cymbals.
+
+  - id: dynamics
+    label: Compression / Dynamics
+    type: category
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kit]
+    depends_on: [capture_chain, player_input]
+    notes: Controls envelope, punch, density, sustain, and perceived loudness.
+
+  - id: compression
+    label: Compression
+    type: process
+    stage: post_capture
+    parent: dynamics
+    applies_to: [kick, snare, toms, overheads, rooms, kit]
+    depends_on: [capture_chain]
+    notes: Reduces dynamic range and changes attack/sustain behavior.
+
+  - id: transient_shaping
+    label: Transient Shaping
+    type: process
+    stage: post_capture
+    parent: dynamics
+    applies_to: [kick, snare, toms]
+    depends_on: [player_input, microphone_choice]
+    notes: Separately emphasizes or reduces attack and sustain.
+
+  - id: limiting
+    label: Limiting
+    type: process
+    stage: post_capture
+    parent: dynamics
+    applies_to: [kit]
+    depends_on: [compression]
+    notes: Controls peaks and can increase density or aggression.
+
+  - id: parallel_compression
+    label: Parallel Compression
+    type: process
+    stage: post_capture
+    parent: dynamics
+    applies_to: [kit]
+    depends_on: [compression, kit_balance]
+    notes: Blends heavily compressed drums with the original signal for impact and sustain.
+
+  - id: bus_compression
+    label: Bus Compression
+    type: process
+    stage: post_capture
+    parent: dynamics
+    applies_to: [kit]
+    depends_on: [kit_balance]
+    notes: Glues drum elements together and changes overall movement.
+
+  - id: gating_transient_shaping
+    label: Gating / Expander Cleanup
+    type: process
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kick, snare, toms]
+    depends_on: [bleed_management, microphone_system_design]
+    notes: Reduces bleed and reshapes decay, especially on close mics.
+
+  - id: spatial_processing
+    label: Reverb / Spatial Processing
+    type: category
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kit]
+    depends_on: [acoustic_environment, microphone_system_design, kit_balance]
+    notes: Adds or reshapes perceived space after capture.
+
+  - id: reverb
+    label: Reverb
+    type: process
+    stage: post_capture
+    parent: spatial_processing
+    applies_to: [snare, toms, kit]
+    depends_on: [mix_context]
+    notes: Adds artificial space, decay, and style-specific ambience.
+
+  - id: room_simulation
+    label: Room Simulation
+    type: process
+    stage: post_capture
+    parent: spatial_processing
+    applies_to: [kit]
+    depends_on: [acoustic_environment]
+    notes: Supplements or replaces captured room sound.
+
+  - id: stereo_image
+    label: Stereo Image
+    type: process
+    stage: post_capture
+    parent: spatial_processing
+    applies_to: [kit]
+    depends_on: [overheads, room_mics, panning]
+    notes: Defines width and perceived kit layout.
+
+  - id: panning
+    label: Panning
+    type: process
+    stage: post_capture
+    parent: spatial_processing
+    applies_to: [kit]
+    depends_on: [microphone_system_design]
+    notes: Places drums and cymbals left-to-right in the mix.
+
+  - id: depth_placement
+    label: Depth Placement
+    type: process
+    stage: post_capture
+    parent: spatial_processing
+    applies_to: [kit]
+    depends_on: [reverb, room_mics, kit_balance]
+    notes: Determines how forward or distant the kit feels.
+
+  - id: sample_reinforcement
+    label: Sample Reinforcement / Replacement
+    type: process
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kick, snare, toms]
+    depends_on: [trigger_sample_reinforcement_capture, editing_cleanup]
+    notes: Adds, layers, or replaces drum hits with samples.
+
+  - id: kit_balance
+    label: Kit Balance
+    type: category
+    stage: post_capture
+    parent: mix_production
+    applies_to: [kit]
+    depends_on: [capture_chain, eq, dynamics]
+    notes: Relative level decisions that determine which kit elements dominate.
+
+  - id: kick_snare_tom_balance
+    label: Kick / Snare / Tom Balance
+    type: process
+    stage: post_capture
+    parent: kit_balance
+    applies_to: [kick, snare, toms]
+    depends_on: [close_mics]
+    notes: Determines shell balance and groove emphasis.
+
+  - id: cymbal_balance
+    label: Cymbal Balance
+    type: process
+    stage: post_capture
+    parent: kit_balance
+    applies_to: [cymbals]
+    depends_on: [overheads, spot_mics]
+    notes: Controls cymbal prominence relative to shells.
+
+  - id: overhead_close_balance
+    label: Overhead vs Close Mic Balance
+    type: process
+    stage: post_capture
+    parent: kit_balance
+    applies_to: [kit]
+    depends_on: [close_mics, overheads]
+    notes: Balances natural kit image against close-mic control.
+
+  - id: room_mic_blend
+    label: Room Mic Blend
+    type: process
+    stage: post_capture
+    parent: kit_balance
+    applies_to: [kit]
+    depends_on: [room_mics, acoustic_environment]
+    notes: Sets ambience, size, and excitement from captured room tracks.
+
+  - id: drum_bus_level
+    label: Drum Bus Level
+    type: process
+    stage: post_capture
+    parent: kit_balance
+    applies_to: [kit]
+    depends_on: [full_mix_context]
+    notes: Determines how loud and dominant the entire kit is in the production.
+
+  - id: full_mix_context
+    label: Full Mix Context
+    type: category
+    stage: mix_context
+    parent: mix_production
+    applies_to: [kit]
+    depends_on: [kit_balance]
+    notes: The relationship of the drum kit to the rest of the track and final loudness target.
+
+  - id: bass_relationship
+    label: Bass Relationship
+    type: factor
+    stage: mix_context
+    parent: full_mix_context
+    applies_to: [kick, kit]
+    depends_on: [low_end_management, drum_bus_level]
+    notes: Determines how kick and bass share low-frequency space and groove emphasis.
+
+  - id: masking_from_instruments
+    label: Guitar / Keyboard Masking
+    type: factor
+    stage: mix_context
+    parent: full_mix_context
+    applies_to: [kit]
+    depends_on: [eq, kit_balance]
+    notes: Other instruments can hide or expose drum frequencies and transients.
+
+  - id: vocal_priority
+    label: Vocal Priority
+    type: factor
+    stage: mix_context
+    parent: full_mix_context
+    applies_to: [snare, cymbals, kit]
+    depends_on: [kit_balance, eq]
+    notes: Vocal-forward mixes often constrain cymbal brightness, snare level, and drum bus density.
+
+  - id: genre_expectations
+    label: Genre Expectations
+    type: factor
+    stage: mix_context
+    parent: full_mix_context
+    applies_to: [kit]
+    depends_on: [acoustic_source, capture_chain, mix_production]
+    notes: Genre determines whether natural room tone, dryness, punch, sample use, or polish is preferred.
+
+  - id: loudness_target
+    label: Loudness Target
+    type: factor
+    stage: mix_context
+    parent: full_mix_context
+    applies_to: [kit]
+    depends_on: [dynamics, drum_bus_level]
+    notes: Final loudness expectations influence compression, limiting, transient density, and headroom.
+
+  - id: master_bus_processing
+    label: Master Bus Processing
+    type: process
+    stage: mix_context
+    parent: full_mix_context
+    applies_to: [kit]
+    depends_on: [loudness_target, drum_bus_level]
+    notes: Final bus EQ, compression, clipping, or limiting can alter perceived drum punch and brightness.
+
+edges:
+  - {source: acoustic_source, target: final_sound, value: null, contribution_type: placeholder}
+  - {source: acoustic_environment, target: final_sound, value: null, contribution_type: placeholder}
+  - {source: capture_chain, target: final_sound, value: null, contribution_type: placeholder}
+  - {source: mix_production, target: final_sound, value: null, contribution_type: placeholder}
+
+  - {source: player_input, target: acoustic_source, value: null, contribution_type: placeholder}
+  - {source: drum_construction, target: acoustic_source, value: null, contribution_type: placeholder}
+  - {source: hardware, target: acoustic_source, value: null, contribution_type: placeholder}
+  - {source: drum_heads, target: acoustic_source, value: null, contribution_type: placeholder}
+  - {source: tuning, target: acoustic_source, value: null, contribution_type: placeholder}
+  - {source: dampening, target: acoustic_source, value: null, contribution_type: placeholder}
+
+  - {source: room, target: acoustic_environment, value: null, contribution_type: placeholder}
+  - {source: kit_position, target: acoustic_environment, value: null, contribution_type: placeholder}
+  - {source: reflections_absorption, target: acoustic_environment, value: null, contribution_type: placeholder}
+
+  - {source: microphone_choice, target: capture_chain, value: null, contribution_type: placeholder}
+  - {source: microphone_placement, target: capture_chain, value: null, contribution_type: placeholder}
+  - {source: microphone_system_design, target: capture_chain, value: null, contribution_type: placeholder}
+  - {source: phase_relationships, target: capture_chain, value: null, contribution_type: placeholder}
+  - {source: preamp_gain_conversion, target: capture_chain, value: null, contribution_type: placeholder}
+
+  - {source: editing_cleanup, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: eq, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: dynamics, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: gating_transient_shaping, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: spatial_processing, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: sample_reinforcement, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: kit_balance, target: mix_production, value: null, contribution_type: placeholder}
+  - {source: full_mix_context, target: mix_production, value: null, contribution_type: placeholder}
+
+scenario_notes:
+  - id: natural_jazz_room_sound
+    label: Natural Jazz / Room-Led Kit
+    notes: Room, tuning, player input, and overhead/room capture likely gain relative weight.
+  - id: close_mic_modern_rock
+    label: Close-Mic Modern Rock Kit
+    notes: Heads, tuning, close mic placement, phase, EQ, compression, and sample reinforcement likely gain relative weight.
+  - id: dry_vintage_kit
+    label: Dry Vintage Kit
+    notes: Dampening, head choice, tuning, room control, and limited mic strategy likely gain relative weight.
+  - id: live_sound_reinforcement
+    label: Live Sound Reinforcement
+    notes: Mic choice/placement, gates, EQ, stage bleed, and PA context likely gain relative weight.
